@@ -1389,18 +1389,19 @@
     </div>
   </footer>
 
-  <!-- ==================== JAVASCRIPT: LOGICĂ INTERACTIVĂ + MOD EDITARE + EXPORT HTML ==================== -->
+<!-- ==================== JAVASCRIPT: LOGICĂ INTERACTIVĂ + MOD EDITARE + EXPORT HTML ==================== -->
   <script>
     (function () {
       const STORAGE_KEY = 'gimnaziul_67_site_data_v1';
       const ADMIN_PIN = '210911';
-      // Date inițiale pentru orarul pe clase (Luni - Vineri, 6 lecții/zi)
+      // Date inițiale pentru orarul pe clase (Luni - Vineri, 7 lecții/zi)
       const defaultSchedules = {
         'Clasa I': [
           ['Limba română', 'Matematică', 'Limba română', 'Matematică', 'Limba română'],
           ['Matematică', 'Limba română', 'Științe', 'Limba română', 'Educație plastică'],
           ['Educație muzicală', 'Educație fizică', 'Matematică', 'Educație tehnologică', 'Educație fizică'],
           ['Dezvoltare personală', 'Lectură', '—', '—', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
@@ -1410,6 +1411,7 @@
           ['Științe', 'Educație fizică', 'Educație muzicală', 'Educație fizică', 'Educație plastică'],
           ['Limba engleză', 'Educație tehnologică', 'Dezvoltare personală', '—', '—'],
           ['—', '—', '—', '—', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
         'Clasa a III-a': [
@@ -1417,6 +1419,7 @@
           ['Matematică', 'Limba română', 'Matematică', 'Limba română', 'Științe'],
           ['Limba engleză', 'Științe', 'Limba română', 'Educație fizică', 'Educație muzicală'],
           ['Educație fizică', 'Educație plastică', 'Educație tehnologică', 'Dezvoltare personală', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
@@ -1426,6 +1429,7 @@
           ['Științe', 'Matematică', 'Istoria', 'Limba engleză', 'Educație fizică'],
           ['Educație fizică', 'Educație muzicală', 'Educație plastică', 'Educație tehnologică', 'Dezvoltare personală'],
           ['—', '—', '—', '—', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
         'Clasa a V-a': [
@@ -1434,6 +1438,7 @@
           ['Limba engleză', 'Biologie', 'Matematică', 'Limba rusă / franceză', 'Matematică'],
           ['Educație fizică', 'Informatică', 'Educație muzicală', 'Educație fizică', 'Educație plastică'],
           ['Dezvoltare personală', 'Educație tehnologică', '—', 'Educație pentru societate', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
         'Clasa a VI-a': [
@@ -1442,6 +1447,7 @@
           ['Geografie', 'Matematică', 'Limba engleză', 'Limba rusă / franceză', 'Istoria românilor și universală'],
           ['Fizică', 'Educație fizică', 'Informatică', 'Educație fizică', 'Educație tehnologică'],
           ['Educație muzicală', 'Educație plastică', 'Dezvoltare personală', 'Educație pentru societate', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
         'Clasa a VII-a': [
@@ -1450,6 +1456,7 @@
           ['Istoria românilor și universală', 'Biologie', 'Matematică', 'Geografie', 'Chimie'],
           ['Limba engleză', 'Limba rusă / franceză', 'Educație fizică', 'Informatică', 'Educație fizică'],
           ['Educație pentru societate', 'Educație muzicală', 'Dezvoltare personală', 'Educație tehnologică', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
         'Clasa a VIII-a': [
@@ -1458,6 +1465,7 @@
           ['Biologie', 'Geografie', 'Limba engleză', 'Matematică', 'Chimie'],
           ['Fizică', 'Istoria românilor și universală', 'Limba rusă / franceză', 'Educație fizică', 'Informatică'],
           ['Educație fizică', 'Educație pentru societate', 'Educație tehnologică', 'Dezvoltare personală', '—'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ],
         'Clasa a IX-a': [
@@ -1466,6 +1474,7 @@
           ['Chimie', 'Limba engleză', 'Matematică', 'Biologie', 'Limba engleză'],
           ['Fizică', 'Geografie', 'Chimie', 'Limba rusă / franceză', 'Educație fizică'],
           ['Informatică', 'Educație fizică', 'Educație pentru societate', 'Dezvoltare personală', 'Pregătire examene'],
+          ['—', '—', '—', '—', '—'],
           ['—', '—', '—', '—', '—']
         ]
       };
@@ -1523,6 +1532,19 @@
       let isEditMode = false;
       let footerTapCount = 0;
       let footerTapTimer = null;
+
+      function ensureSevenLessons() {
+        Object.keys(appState.schedules).forEach(cls => {
+          while (appState.schedules[cls].length < 7) {
+            appState.schedules[cls].push(['—', '—', '—', '—', '—']);
+          }
+        });
+        while (appState.bells.length < 7) {
+          const idx = appState.bells.length + 1;
+          appState.bells.push({ lesson: `Lecția ${idx}`, time: '14:05 – 14:50', breakTime: 'Sfârșitul programului' });
+        }
+      }
+
       function loadState() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
@@ -1539,6 +1561,7 @@
         } catch (err) {
           console.warn('Nu s-au putut încărca datele salvate:', err);
         }
+        ensureSevenLessons();
       }
 
       // Salvează starea curentă în localStorage
